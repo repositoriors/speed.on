@@ -2,10 +2,44 @@
 const dialog = document.querySelector("#info");
 const title = document.querySelector("#dialog-title");
 const text = document.querySelector("#dialog-text");
+const metricsConsent = document.querySelector("#metrics-consent");
+const consentKey = "viraarte_metrics_consent";
 const copy = {
-  privacy: ["Privacidade", "O contato inicial acontece pelo WhatsApp. Compartilhe somente as informações necessárias para criar e entregar sua música. A ViraArte usa os dados enviados no atendimento para responder à solicitação e prestar o serviço. O uso do WhatsApp está sujeito às políticas de privacidade do próprio serviço. O Pixel da Meta só é carregado após seu aceite para medir visitas; você pode recusar ou alterar a escolha em Preferências de métricas."],
-  terms: ["Condições do serviço", "O pacote anunciado inclui uma música personalizada e uma imagem de capa para álbum pelo valor de R$ 10,00. O prazo estimado é inferior a 24 horas, conforme disponibilidade e ordem de chegada. Antes de iniciar a produção, a equipe confirma o briefing, o prazo e o pagamento pelo atendimento. A produção começa após a confirmação das condições do pedido."]
+  privacy: ["Privacidade", "O atendimento inicial é feito pelo WhatsApp. Compartilhe apenas as informações necessárias para preparar e entregar o pacote escolhido. As informações enviadas à ViraArte são usadas para responder ao pedido e prestar o serviço. O uso do WhatsApp também segue as políticas do próprio serviço. As métricas são opcionais: o Pixel da Meta só é carregado após seu aceite. Você pode recusar ou alterar sua escolha em Preferências de métricas."],
+  terms: ["Condições do serviço", "Música personalizada — R$ 9,99: 1 música + 1 capa de álbum. Kit Duplo — R$ 14,99: 2 músicas + 1 capa de álbum. Kit Álbum — R$ 21,99: 3 músicas + álbum com 5 imagens da história. O atendimento acontece pelo WhatsApp, por ordem de chegada. A equipe confirma disponibilidade, briefing e prazo antes do pagamento. O link oficial do Mercado Pago é enviado no atendimento; confira o pacote e o valor antes de pagar. A produção começa após a confirmação do pagamento."]
 };
+
+function loadMetaPixel() {
+  if (window.fbq) return;
+  const id = "1278305464421775";
+  !function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!f._fbq) f._fbq = n;
+    n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+    t = b.createElement(e); t.async = true; t.src = v;
+    s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+  }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+  window.fbq("init", id);
+  window.fbq("track", "PageView");
+}
+
+function saveMetricsChoice(choice) {
+  try { localStorage.setItem(consentKey, choice); } catch (_) {}
+  metricsConsent.hidden = true;
+  if (choice === "accepted") loadMetaPixel();
+  else if (window.fbq) window.location.reload();
+}
+
+let savedChoice = null;
+try { savedChoice = localStorage.getItem(consentKey); } catch (_) {}
+if (savedChoice === "accepted") loadMetaPixel();
+else if (!savedChoice) metricsConsent.hidden = false;
+
+document.querySelector("#metrics-allow").addEventListener("click", () => saveMetricsChoice("accepted"));
+document.querySelector("#metrics-deny").addEventListener("click", () => saveMetricsChoice("rejected"));
+document.querySelector("#metrics-preferences").addEventListener("click", () => { metricsConsent.hidden = false; });
+
 document.querySelectorAll("[data-info]").forEach(button => button.addEventListener("click", () => {
   [title.textContent, text.textContent] = copy[button.dataset.info];
   dialog.showModal();
