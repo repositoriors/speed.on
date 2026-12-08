@@ -44,3 +44,30 @@ document.querySelectorAll("[data-info]").forEach(button => button.addEventListen
   [title.textContent, text.textContent] = copy[button.dataset.info];
   dialog.showModal();
 }));
+const natalAudio = document.querySelector("#natal-audio");
+if (natalAudio) {
+  const maximumPlays = 4;
+  const autoplayNotice = document.querySelector("#natal-audio-notice");
+  natalAudio.dataset.completedPlays = "0";
+  const startNatalAudio = () => natalAudio.play().then(() => {
+    if (autoplayNotice) autoplayNotice.hidden = true;
+  }).catch(() => {
+    if (autoplayNotice) autoplayNotice.hidden = false;
+  });
+  natalAudio.addEventListener("ended", () => {
+    const completed = Number(natalAudio.dataset.completedPlays || 0) + 1;
+    natalAudio.dataset.completedPlays = String(completed);
+    if (completed < maximumPlays) {
+      natalAudio.currentTime = 0;
+      startNatalAudio();
+    }
+  });
+  natalAudio.addEventListener("play", () => {
+    if (Number(natalAudio.dataset.completedPlays || 0) >= maximumPlays) {
+      natalAudio.dataset.completedPlays = "0";
+      natalAudio.currentTime = 0;
+    }
+    if (autoplayNotice) autoplayNotice.hidden = true;
+  });
+  startNatalAudio();
+}
