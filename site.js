@@ -38,7 +38,7 @@ else if (!savedChoice) metricsConsent.hidden = false;
 
 document.querySelector("#metrics-allow").addEventListener("click", () => saveMetricsChoice("accepted"));
 document.querySelector("#metrics-deny").addEventListener("click", () => saveMetricsChoice("rejected"));
-document.querySelector("#metrics-preferences").addEventListener("click", () => { metricsConsent.hidden = false; });
+document.querySelector("#metrics-preferences").addEventListener("click", () => { metricsConsent.hidden = false; }); document.querySelectorAll('a[href^="https://wa.me/"]').forEach(link => link.addEventListener("click", () => { if (!window.fbq) return; const label = link.textContent.trim().replace(/\s+/g, " ").slice(0, 80) || "WhatsApp"; window.fbq("track", "Contact", { content_name: label }); }));
 
 document.querySelectorAll("[data-info]").forEach(button => button.addEventListener("click", () => {
   [title.textContent, text.textContent] = copy[button.dataset.info];
