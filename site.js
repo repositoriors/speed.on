@@ -69,5 +69,10 @@ if (natalAudio) {
     }
     if (autoplayNotice) autoplayNotice.hidden = true;
   });
+  const retryAfterInteraction = () => {
+    if (natalAudio.paused && Number(natalAudio.dataset.completedPlays || 0) === 0) startNatalAudio();
+  };
+  document.addEventListener("pointerdown", retryAfterInteraction, { once: true, passive: true });
+  document.addEventListener("keydown", retryAfterInteraction, { once: true });
   startNatalAudio();
 }
